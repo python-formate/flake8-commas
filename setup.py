@@ -27,7 +27,7 @@ setup(
     maintainer="Peter Law",
     maintainer_email="PeterJCLaw@gmail.com",
     version='4.0.0',
-    install_requires=['flake8>=5'],
+    install_requires=['flake8<5,>=4'],
     python_requires='>=3.8',
     url='https://github.com/PyCQA/flake8-commas/',
     long_description=readme + '\n\n' + history,
