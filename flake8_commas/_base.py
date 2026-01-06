@@ -22,27 +22,15 @@ class ErrorDict(TypedDict):
 # yields: if the list contains at least one comma, it yields a tuple;
 # otherwise, it yields the single expression that makes up the expression
 # list.
-
-PYTHON_2_KWDS = {
-    'and', 'as', 'assert', 'break', 'class', 'continue', 'def', 'del', 'elif',
-    'else', 'except', 'exec', 'finally', 'for', 'from', 'global', 'if',
-    'import', 'in', 'is', 'lambda', 'not', 'or', 'pass', 'print', 'raise',
-    'return', 'try', 'while', 'with', 'yield', 'case', 'match',
-}
-
-PYTHON_3_KWDS = {
+ALL_KWDS = {
     'False', 'None', 'True', 'and', 'as', 'assert', 'break', 'class',
     'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for',
-    'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not',
+    'from', 'global', 'if', 'in', 'is', 'lambda', 'nonlocal', 'not',
     'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield', 'case',
-    'match',
+    'match', 
 }
 
-KWD_LIKE_FUNCTION = {'import'}
-
-ALL_KWDS = (PYTHON_2_KWDS & PYTHON_3_KWDS) - KWD_LIKE_FUNCTION
-NOT_PYTHON_2_KWDS = (PYTHON_3_KWDS - PYTHON_2_KWDS) - KWD_LIKE_FUNCTION
-NOT_PYTHON_3_KWDS = (PYTHON_2_KWDS - PYTHON_3_KWDS) - KWD_LIKE_FUNCTION
+NOT_PYTHON_3_KWDS = {'exec', 'print'}
 
 
 class FalsyObj(object):
@@ -85,11 +73,10 @@ BACK_TICK = '`'
 CLOSE_ATOM = CLOSING | {BACK_TICK}
 FOR = 'for'
 NAMED = 'named'
-PY2_ONLY_ERROR = 'py2-only-error'
 PY3K_ONLY_ERROR = 'py3-only-error'
 DEF = 'def'
 FUNCTION_DEF = 'function-def'
-FUNCTION = {NAMED, PY2_ONLY_ERROR, PY3K_ONLY_ERROR, FUNCTION_DEF}
+FUNCTION = {NAMED, PY3K_ONLY_ERROR, FUNCTION_DEF}
 UNPACK = '* or **'
 ASSERT = 'assert'
 LAMBDA = 'lambda'
@@ -112,8 +99,6 @@ def get_type(token: Token) -> str | None:
     if type == tokenize.NAME and string == 'lambda':
         return LAMBDA
     if type == mod_token.NAME and string not in ALL_KWDS:
-        if string in NOT_PYTHON_2_KWDS:
-            return PY2_ONLY_ERROR
         if string in NOT_PYTHON_3_KWDS:
             return PY3K_ONLY_ERROR
         return NAMED
@@ -151,12 +136,11 @@ def simple_tokens(tokens: Iterator[Token]) -> Iterator[SimpleToken]:
 
 
 ERRORS = {
-    True: ('C812', 'missing trailing comma'),
-    SUBSCRIPT: ('C812', 'missing trailing comma'),
-    TUPLE_OR_PARENTH_FORM: ('C812', 'missing trailing comma'),
-    FUNCTION_DEF: ('C812', 'missing trailing comma'),
+    True: ('C810', 'missing trailing comma (other)'),
+    SUBSCRIPT: ('C811', 'missing trailing comma (subscript)'),
+    TUPLE_OR_PARENTH_FORM: ('C812', 'missing trailing comma (tuple or parentheses)'),
+    FUNCTION_DEF: ('C814', 'missing trailing comma (function)'),
     PY3K_ONLY_ERROR: ('C813', 'missing trailing comma in Python 3'),
-    PY2_ONLY_ERROR: ('C814', 'missing trailing comma in Python 2'),
     'py35': ('C815', 'missing trailing comma in Python 3.5+'),
     'py36': ('C816', 'missing trailing comma in Python 3.6+'),
 }
@@ -186,8 +170,6 @@ def process_parentheses(
             if prev_2.type == DEF:
                 return [Context(FUNCTION_DEF)]
             tk_string = previous_token.type
-            if tk_string == PY2_ONLY_ERROR:
-                return [Context(PY2_ONLY_ERROR)]
             if tk_string == PY3K_ONLY_ERROR:
                 return [Context(PY3K_ONLY_ERROR)]
         else:
