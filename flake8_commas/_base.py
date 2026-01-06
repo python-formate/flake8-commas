@@ -169,6 +169,9 @@ def process_parentheses(
 ) -> list[Context]:
     previous_token = prev_1
 
+    if previous_token.token.string == "import":
+        return [Context()]
+
     if token.type == OPENING_BRACKET:
         is_function = (
             previous_token and
